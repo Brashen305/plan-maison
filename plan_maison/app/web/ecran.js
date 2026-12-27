@@ -1,7 +1,7 @@
 /* Écran de liseuse : JavaScript ES5 seulement (navigateur ancien). */
 (function () {
   "use strict";
-  var maison = null, etage = null, piece = null, visee = null, touche = false, occupe = false, demande = null, decalage = 0, dernierBon = 0, minuterieMsg = null, dessine = "";
+  var maison = null, etage = null, piece = null, visee = null, touche = false, occupe = false, demande = null, decalage = 0, dernierBon = 0, minuterieMsg = null, dessine = "", quoi = null;
 
   function $(id) { return document.getElementById(id); }
   function texte(id, t) { var e = $(id); t = String(t); if (e.textContent !== t) { e.textContent = t; } }
@@ -93,7 +93,7 @@
       for (j = 0; j < c.length; j++) { pts += Math.round(c[j][0] * k + dx) + "," + Math.round(c[j][1] * k + dy) + " "; }
       nom = Math.min(17, Math.max(11, q.l * k / (Math.max(p.nom.length, 5) * 0.56))); gros = Math.min(32, q.l * k / 3.2, q.h * k * 0.36);
       s += '<g data-p="' + sur(p.id) + '"' + (p.hors ? ' data-hors="1"' : "") + '><polygon points="' + pts + '" stroke="' + (p.hors ? "#777" : "#111") + '" stroke-width="' + (p.id === piece ? 5 : p.hors ? 1.5 : 2.5) + '" fill="' + (p.id === piece ? "#ccc" : "#fff") + '"' + (p.hors ? ' stroke-dasharray="6 5"' : "") + "/>";
-      sous = p.mode === undefined && !p.mesure ? "" : p.action === "heating" ? "chauffe" : p.ouvert ? "ouvert" : "";
+      sous = p.activite || (p.ouvert ? "ouvert" : "");
       q.x = q.x * k + dx; q.y = q.y * k + dy;
       if (p.mesure) {
         s += txt(q.x, q.y - gros * 0.42, nom, false, p.nom) + txt(q.x, q.y + gros * 0.6, gros, true, deg(p.temp));
@@ -108,7 +108,14 @@
     gs = $("plan").getElementsByTagName("g");
     for (i = 0; i < gs.length; i++) { if (!gs[i].getAttribute("data-hors")) { gs[i].onclick = choisir(gs[i].getAttribute("data-p")); } }
   }
-  function choisir(id) { return function () { piece = id; touche = false; effacerMsg(); afficher(); }; }
+  function choisir(id) { return function () { piece = id; quoi = null; touche = false; effacerMsg(); afficher(); }; }
+
+  /* ---------- appareil réglé par − et + : au choix quand la pièce a un thermostat et une thermopompe ---------- */
+  function deux(p) { return !!(p.thermostat && p.thermostat.reglable && p.thermopompe && p.thermopompe.reglable); }
+  function appareil(p) {
+    if (!deux(p)) { quoi = p.thermopompe && p.thermopompe.reglable ? "thermopompe" : p.thermostat ? "thermostat" : p.thermopompe ? "thermopompe" : null; } else if (!quoi) { quoi = "thermopompe"; }
+    return quoi ? p[quoi] : null;
+  }
 
   /* ---------- affichage ---------- */
   function lesEtages() {
@@ -118,12 +125,12 @@
     b.setAttribute("data-cle", cle); b.innerHTML = "";
     for (i = 0; i < maison.etages.length; i++) {
       x = document.createElement("button"); x.textContent = maison.etages[i].nom; x.style.width = l + "px"; x.className = maison.etages[i].id === etage ? "sel" : "";
-      x.onclick = (function (id) { return function () { etage = id; piece = null; touche = false; effacerMsg(); afficher(); }; })(maison.etages[i].id);
+      x.onclick = (function (id) { return function () { etage = id; piece = null; quoi = null; touche = false; effacerMsg(); afficher(); }; })(maison.etages[i].id);
       b.appendChild(x);
     }
   }
   function afficher() {
-    var e, i, p, l, s, regle, lum;
+    var e, i, p, l, s, regle, lum, t;
     if (!maison || !maison.configuree) { return; }
     for (i = 0; i < maison.etages.length; i++) { if (!etage && /rez|principal/i.test(maison.etages[i].nom)) { etage = maison.etages[i].id; } }
     if (!lEtage()) { etage = maison.etages[0].id; }
@@ -134,15 +141,16 @@
     $("ciel").style.display = maison.exterieur === null && !maison.icone ? "none" : "block";
     p = laPiece(); $("panneau").style.visibility = p ? "visible" : "hidden";
     if (p) {
-      regle = !!p.reglable; l = p.lumieres || []; lum = l.length > 0 && maison.commandes;
-      if (!touche || visee === null) { visee = regle ? p.consigne : null; }
-      texte("nom", p.nom); texte("temp", p.mesure ? deg(p.temp) : ""); texte("visee", deg(visee));
+      t = appareil(p); regle = !!(t && t.reglable); l = p.lumieres || []; lum = l.length > 0 && maison.commandes;
+      if (!touche || visee === null) { visee = regle ? t.consigne : null; }
+      texte("nom", p.nom); texte("temp", p.mesure ? deg(p.temp) : ""); texte("degres", deg(visee));
+      texte("quoi", quoi === "thermopompe" ? "Thermopompe" : "Thermostat"); $("quoi").style.display = p.thermopompe ? "block" : "none"; $("visee").className = deux(p) ? "choix" : p.thermopompe ? "nomme" : "";
       $("regl").style.display = regle ? "block" : "none"; $("appliquer").style.display = regle ? "block" : "none"; $("lumiere").style.display = lum ? "block" : "none";
       $("appliquer").className = lum ? "" : "seul"; $("lumiere").className = regle ? "" : "seul";
-      texte("lumiere", allumee(p) ? "Éteindre" : "Allumer");
+      texte("lumiere", allumee(p) ? "Éteindre la lumière" : "Allumer la lumière");
       if (!minuterieMsg) {
         s = [];
-        if (p.action === "heating") { s.push("En chauffe"); } else if (p.mode === "off") { s.push("Thermostat éteint"); }
+        if (p.activite) { s.push(p.activite === "chauffe" ? "En chauffe" : "En climatisation"); } else if (t && t.mode === "off") { s.push(quoi === "thermopompe" ? "Thermopompe éteinte" : "Thermostat éteint"); }
         if (p.ouvert) { s.push("Porte ou fenêtre ouverte"); }
         if (p.hum !== null) { s.push("Humidité " + Math.round(p.hum) + " %"); }
         for (i = 0; i < maison.infos.length && s.length < 3; i++) { s.push(maison.infos[i].nom + " : " + maison.infos[i].valeur); }
@@ -191,7 +199,7 @@
       else { message(r && r.erreur ? r.erreur : "Pas envoyé : réessaie"); }
     });
   }
-  function bouger(sens) { var p = laPiece(); if (!p || visee === null) { return; } visee = Math.max(p.min, Math.min(p.max, visee + sens * p.pas)); touche = true; effacerMsg(); texte("visee", deg(visee)); }
+  function bouger(sens) { var p = laPiece(), t = p && appareil(p); if (!t || visee === null) { return; } visee = Math.max(t.min, Math.min(t.max, visee + sens * t.pas)); touche = true; effacerMsg(); texte("degres", deg(visee)); }
   function jumeler() {
     if (demande) { return; }
     $("page").style.display = "none"; $("jumeler").style.display = "block";
@@ -211,7 +219,8 @@
   $("tourner").onclick = function () { var v = $("page").className !== "envers"; envers(v); tourner(v); };
   $("moins").onclick = function () { bouger(-1); };
   $("plus").onclick = function () { bouger(1); };
-  $("appliquer").onclick = function () { if (visee !== null) { envoyer({ action: "consigne", valeur: visee }); } };
+  $("visee").onclick = function () { var p = laPiece(); if (p && deux(p)) { quoi = quoi === "thermopompe" ? "thermostat" : "thermopompe"; touche = false; effacerMsg(); afficher(); } };
+  $("appliquer").onclick = function () { if (visee !== null) { envoyer({ action: "consigne", appareil: quoi, valeur: visee }); } };
   $("lumiere").onclick = function () { var p = laPiece(); if (p) { envoyer({ action: "lumiere", valeur: !allumee(p) }); } };
   window.onresize = function () { dessine = ""; afficher(); };
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { lire(); } }, false);

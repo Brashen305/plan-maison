@@ -32,5 +32,5 @@ Home Assistant Cloud ou Tailscale. **Ne pas ouvrir le port 8099 sur le routeur.*
 | « Jeton refusé » | Docker : créer un nouveau jeton |
 | « Home Assistant injoignable » | Docker : l'adresse, vue depuis le conteneur (pas `localhost`) |
 | Pièce sans température | Le capteur choisi est-il disponible dans Home Assistant ? |
-| Pas de boutons − et + | Thermostat éteint, à deux consignes (chaud et froid), ou commandes désactivées |
+| Pas de boutons − et + | Appareil éteint, en ventilation ou à deux consignes (chaud et froid), ou commandes désactivées |
 | `maison.yaml` refusé | Le message dit la pièce et le champ. La version d'avant est dans `maison.yaml.avant` |

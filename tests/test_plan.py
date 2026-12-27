@@ -69,7 +69,7 @@ def test_proposition_depuis_home_assistant(maison):
     cfg = asyncio.run(maison.proposer())
     assert [e["nom"] for e in cfg["etages"]] == ["Sous-sol", "Rez-de-chaussée", "Étage"]
     salon = next(p for p in cfg["etages"][1]["pieces"] if p["nom"] == "Salon")
-    assert salon["climate"] == "climate.salon" and salon["temperature"] == "sensor.salon_temperature" and salon["lumieres"] == ["light.salon"]
+    assert salon["climate"] == "climate.salon" and salon["thermopompe"] == "climate.thermopompe" and salon["temperature"] == "sensor.salon_temperature" and salon["lumieres"] == ["light.salon"]
 
 
 def test_proposition_sans_aucune_zone():
@@ -79,19 +79,46 @@ def test_proposition_sans_aucune_zone():
 # ---------------------------------------------------------------- maison
 def test_vue_et_commandes(maison):
     s = piece(maison, "salon")
-    assert s["reglable"] and s["temp"] == pytest.approx(20.6, abs=.5) and s["mouvement"]
+    assert s["thermostat"]["reglable"] and s["temp"] == pytest.approx(20.6, abs=.5) and s["mouvement"]
     assert piece(maison, "entree")["ouvert"] and not piece(maison, "garage")["ouvert"]
     asyncio.run(maison.agir({"piece": "salon", "action": "consigne", "valeur": 21.3}))
-    assert piece(maison, "salon")["consigne"] == 21.5
+    assert piece(maison, "salon")["thermostat"]["consigne"] == 21.5
     asyncio.run(maison.agir({"piece": "salon", "action": "consigne", "valeur": 99}))
-    assert piece(maison, "salon")["consigne"] == 25
+    assert piece(maison, "salon")["thermostat"]["consigne"] == 25
     asyncio.run(maison.agir({"piece": "salon", "action": "lumiere", "valeur": False}))
     assert piece(maison, "salon")["lumieres"][0]["allume"] is False
 
 
+def test_thermopompe_a_cote_d_une_plinthe(maison):
+    s = piece(maison, "salon")
+    assert s["activite"] == "chauffe" and s["vise"] == 21 and s["thermostat"]["consigne"] == 19 and "cool" in s["thermopompe"]["modes"]
+    agir = lambda **d: asyncio.run(maison.agir({"piece": "salon", **d}))
+    agir(action="consigne", appareil="thermopompe", valeur=21.5)
+    s = piece(maison, "salon")
+    assert s["thermopompe"]["consigne"] == 21.5 and s["thermostat"]["consigne"] == 19          # la plinthe n'a pas bougé
+    agir(action="mode", valeur="cool")
+    agir(action="consigne", appareil="thermopompe", valeur=10)
+    s = piece(maison, "salon")
+    assert s["thermopompe"]["consigne"] == 18 and s["activite"] == "climatise" and s["vise"] == 18
+    agir(action="mode", valeur="off")
+    s = piece(maison, "salon")
+    assert not s["thermopompe"]["reglable"] and s["thermopompe"]["modes"] and s["activite"] is None and s["vise"] == 19
+    with pytest.raises(config.ErreurConfig):
+        agir(action="consigne", appareil="thermopompe", valeur=21)
+
+
+def test_thermopompe_seule_dans_une_piece(maison):
+    cfg = json.loads(json.dumps(maison.cfg))
+    del next(p for e in cfg["etages"] for p in e["pieces"] if p["id"] == "salon")["climate"]
+    maison.configurer(cfg)
+    asyncio.run(maison.agir({"piece": "salon", "action": "consigne", "valeur": 20}))
+    assert piece(maison, "salon")["thermopompe"]["consigne"] == 20 and "climate.salon" not in maison.source.permis["climate"]
+
+
 @pytest.mark.parametrize("d", [{"piece": "garage", "action": "consigne", "valeur": 20}, {"piece": "garage", "action": "lumiere", "valeur": True},
                                {"piece": "salon", "action": "lumiere", "lumiere": "lock.entree", "valeur": True}, {"piece": "x", "action": "consigne", "valeur": 20},
-                               {"piece": "salon", "action": "ouvrir", "valeur": 1}, {"piece": "salon", "action": "consigne", "valeur": "nan"}])
+                               {"piece": "salon", "action": "ouvrir", "valeur": 1}, {"piece": "cuisine", "action": "mode", "valeur": "off"},
+                               {"piece": "salon", "action": "mode", "valeur": "heat_cool"}, {"piece": "salon", "action": "consigne", "appareil": "lock.entree", "valeur": 20}, {"piece": "salon", "action": "consigne", "valeur": "nan"}])
 def test_commandes_refusees(maison, d):
     with pytest.raises(config.ErreurConfig):
         asyncio.run(maison.agir(d))
@@ -99,15 +126,16 @@ def test_commandes_refusees(maison, d):
 
 def test_lecture_seule(maison):
     maison.configurer({**maison.cfg, "commandes": False})
-    assert not piece(maison, "salon")["reglable"]
+    s = piece(maison, "salon")
+    assert not s["thermostat"]["reglable"] and not s["thermopompe"]["reglable"] and s["thermopompe"]["modes"] == []
     with pytest.raises(config.ErreurConfig):
         asyncio.run(maison.agir({"piece": "salon", "action": "consigne", "valeur": 20}))
 
 
 def test_liste_blanche_du_client():
     c = ClientHA("http://exemple", "jeton")
-    c.permis = {"climate": {"climate.salon"}, "lumieres": {"light.salon"}}
-    for f in (c.regler("climate.autre", 20), c.allumer("light.autre", True), c.allumer("lock.entree", False)):
+    c.permis = {"climate": {"climate.salon"}, "thermopompes": set(), "lumieres": {"light.salon"}}
+    for f in (c.regler("climate.autre", 20), c.changer_mode("climate.salon", "off"), c.allumer("light.autre", True), c.allumer("lock.entree", False)):
         with pytest.raises(ErreurHA):
             asyncio.run(f)
 
@@ -124,7 +152,10 @@ def test_capteur_indisponible(maison):
     assert piece(maison, "salon")["temp"] is not None          # celle du thermostat
     maison.etats["climate.salon"]["state"] = "unavailable"
     s = piece(maison, "salon")
-    assert s["temp"] is None and not s["reglable"]
+    assert s["temp"] == pytest.approx(21.8, abs=.5) and not s["thermostat"]["reglable"]     # celle de la thermopompe
+    maison.etats["climate.thermopompe"]["state"] = "unavailable"
+    s = piece(maison, "salon")
+    assert s["temp"] is None and not s["thermopompe"]["reglable"] and s["thermopompe"]["modes"] == [] and s["vise"] is None
 
 
 # ---------------------------------------------------------------- accès

@@ -13,7 +13,7 @@ class ErreurConfig(ValueError):
     pass
 
 
-DOMAINES = {"temperature": ("sensor",), "humidite": ("sensor",), "climate": ("climate",),
+DOMAINES = {"temperature": ("sensor",), "humidite": ("sensor",), "climate": ("climate",), "thermopompe": ("climate",),
             "lumieres": ("light", "switch"), "ouvertures": ("binary_sensor", "cover"), "mouvement": ("binary_sensor",)}
 LISTES = ("lumieres", "ouvertures")
 ENTITE = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
@@ -127,7 +127,8 @@ def ecrire(fichier: Path, cfg: dict) -> None:
 def entites(cfg: dict) -> dict[str, set[str]]:
     """Ce que l'application a le droit de commander : rien d'autre que ce qui est sur le plan."""
     ps = [p for e in cfg["etages"] for p in e["pieces"]]
-    return {"climate": {p["climate"] for p in ps if p.get("climate")}, "lumieres": {x for p in ps for x in p.get("lumieres", [])}}
+    tp = {p["thermopompe"] for p in ps if p.get("thermopompe")}
+    return {"climate": tp | {p["climate"] for p in ps if p.get("climate")}, "thermopompes": tp, "lumieres": {x for p in ps for x in p.get("lumieres", [])}}
 
 
 def proposer(zones: dict, etats: dict) -> dict:
@@ -142,6 +143,9 @@ def proposer(zones: dict, etats: dict) -> dict:
     def genre(i):
         return (etats[i].get("attributes") or {}).get("device_class")
 
+    def refroidit(i):
+        return bool({"cool", "heat_cool"} & set((etats[i].get("attributes") or {}).get("hvac_modes") or []))
+
     etages = [{"nom": f["name"], "cle": f["floor_id"], "niveau": f.get("level") or 0} for f in zones.get("etages", [])]
     etages.sort(key=lambda f: f["niveau"])
     etages.append({"nom": "À placer" if etages else "Maison", "cle": None, "niveau": 99})
@@ -154,7 +158,8 @@ def proposer(zones: dict, etats: dict) -> dict:
             p = {"nom": z["name"][:40], "x": (n % 3) * 12, "y": (n // 3) * 10, "l": 12, "h": 10}
             for cle, choix in (("temperature", [i for i in ids if i.startswith("sensor.") and genre(i) == "temperature"]),
                                ("humidite", [i for i in ids if i.startswith("sensor.") and genre(i) == "humidity"]),
-                               ("climate", [i for i in ids if i.startswith("climate.")]),
+                               ("climate", [i for i in ids if i.startswith("climate.") and not refroidit(i)]),
+                               ("thermopompe", [i for i in ids if i.startswith("climate.") and refroidit(i)]),
                                ("mouvement", [i for i in ids if i.startswith("binary_sensor.") and genre(i) in ("motion", "occupancy", "presence")])):
                 if choix:
                     p[cle] = choix[0]

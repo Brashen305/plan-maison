@@ -1,6 +1,6 @@
 "use strict";
 const $ = (s) => document.querySelector(s), SVG = "http://www.w3.org/2000/svg";
-let maison = null, etage = null, piece = null, visee = null, touche = false, edition = null, choix = {}, prochain = 0;
+let maison = null, etage = null, piece = null, visee = {}, touche = false, edition = null, choix = {}, prochain = 0;
 
 const deg = (v) => v == null ? "–" : v.toFixed(1).replace(".", ",").replace("-", "−") + "°";
 const el = (nom, attrs = {}, ...enfants) => {
@@ -69,12 +69,12 @@ function dessiner() {
     const c = centre(p), t = p.temp, g = svg("g", {class: `p${p.hors ? " hors" : ""}${p.id === piece ? " sel" : ""}${t == null ? " sansmesure" : ""}`, "data-id": p.id});
     g.append(svg("polygon", {class: "f", points: coins(p).map((q) => q.join(",")).join(" "), "stroke-width": p.id === piece ? k * 1.5 : k * .8, style: `fill:${couleur(t)}`}));
     const bas = c.l < 1.15 * c.h && c.l < 22 * k, lt = Math.min(c.l / (Math.max(p.nom.length, 6) * .56), c.h * .2, 3.4 * k), gros = Math.min(c.l / 3.5, c.h * .34, 6.6 * k);
-    const chauffe = p.action === "heating", y0 = c.y + (edition || !p.mesure ? lt * .35 : -gros * .42);
+    const y0 = c.y + (edition || !p.mesure ? lt * .35 : -gros * .42);
     g.append(svg("text", {x: c.x, y: y0, "font-size": lt.toFixed(2)}, p.nom));
     if (!edition && p.mesure) {
       g.append(svg("text", {class: "t", x: c.x, y: c.y + gros * .62, "font-size": gros.toFixed(2)}, deg(t)));
-      const sous = chauffe ? `chauffe → ${deg(p.consigne)}` : p.ouvert ? "ouvert" : p.consigne != null ? `→ ${deg(p.consigne)}` : "";
-      if (sous) g.append(svg("text", {class: chauffe || p.ouvert ? "c" : "", x: c.x, y: c.y + gros * .62 + lt * 1.35, "font-size": (lt * .86).toFixed(2)}, sous));
+      const sous = p.activite ? `${p.activite} → ${deg(p.vise)}` : p.ouvert ? "ouvert" : p.vise != null ? `→ ${deg(p.vise)}` : "";
+      if (sous) g.append(svg("text", {class: p.activite === "climatise" ? "f1" : p.activite || p.ouvert ? "c" : "", x: c.x, y: c.y + gros * .62 + lt * 1.35, "font-size": (lt * .86).toFixed(2)}, sous));
     }
     if (!edition && p.lumieres?.some((l) => l.allume)) { const b = boite(p); g.append(svg("circle", {class: "lampe", cx: b.X - 2.6 * k, cy: b.y + 2.6 * k, r: 1.3 * k, "stroke-width": k * .3})); }
     if (!p.hors || edition) {
@@ -113,6 +113,27 @@ function afficher() {
   dessiner();
   edition ? panneauEdition() : panneau();
 }
+const MODES = {off: "Arrêt", heat: "Chauffage", cool: "Clim", heat_cool: "Chaud et froid", auto: "Auto", dry: "Déshum.", fan_only: "Ventilation"};
+/* réglage d'un appareil de la pièce : « thermostat » ou « thermopompe » */
+function reglage(p, quoi) {
+  const t = p[quoi], r = [];
+  if (!t) return r;
+  if (p.thermostat && p.thermopompe) r.push(el("h3", {}, quoi === "thermostat" ? "Thermostat" : "Thermopompe"));
+  if (t.action === "heating") r.push(el("p", {classe: "chaud"}, "En chauffe"));
+  if (t.action === "cooling") r.push(el("p", {classe: "froid"}, "En climatisation"));
+  if (t.modes?.length) r.push(el("div", {classe: "modes"}, ...t.modes.map((m) => el("button", {"aria-pressed": String(m === t.mode), onclick: () => m !== t.mode && commander({action: "mode", valeur: m})}, MODES[m]))));
+  if (t.reglable) {
+    if (!touche || visee[quoi] == null) visee[quoi] = t.consigne;
+    const nom = quoi === "thermostat" ? "le thermostat" : "la thermopompe", o = el("output", {}, deg(visee[quoi])), b = el("button", {classe: "fort large", onclick: () => commander({action: "consigne", appareil: quoi, valeur: visee[quoi]})}, "Appliquer");
+    const bouger = (s) => { visee[quoi] = Math.max(t.min, Math.min(t.max, visee[quoi] + s * t.pas)); touche = true; o.textContent = deg(visee[quoi]); b.disabled = visee[quoi] === t.consigne; };
+    b.disabled = visee[quoi] === t.consigne;
+    r.push(el("div", {classe: "regle"}, el("button", {"aria-label": `Baisser ${nom}`, onclick: () => bouger(-1)}, "−"), o, el("button", {"aria-label": `Monter ${nom}`, onclick: () => bouger(1)}, "+")), b);
+  } else if (t.mode == null) r.push(el("p", {classe: "doux"}, "Hors ligne"));
+  else if (t.mode === "off") r.push(el("p", {classe: "doux"}, quoi === "thermostat" ? "Thermostat éteint" : "Éteinte"));
+  else if (t.consigne != null) r.push(el("p", {classe: "doux"}, `Consigne ${deg(t.consigne)}`));
+  else if (t.mode !== "dry" && t.mode !== "fan_only") r.push(el("p", {classe: "doux"}, "Deux consignes (chaud et froid) : à régler dans Home Assistant"));
+  return r;
+}
 function panneau() {
   const p = courant().pieces.find((x) => x.id === piece), a = $("#panneau"), v = maison;
   if (a.dataset.vue === "ecrans" || a.contains(document.activeElement) && a.dataset.piece === piece && touche) return;
@@ -120,14 +141,7 @@ function panneau() {
   if (!p) { a.replaceChildren(el("p", {classe: "doux"}, "Touche une pièce pour la voir et la régler.")); return; }
   const r = [el("h2", {}, p.nom)];
   if (p.mesure) r.push(el("div", {classe: "temp"}, deg(p.temp)));
-  if (p.action === "heating") r.push(el("p", {classe: "chaud"}, "En chauffe"));
-  if (p.reglable) {
-    if (!touche || visee == null) visee = p.consigne;
-    const o = el("output", {}, deg(visee)), b = el("button", {classe: "fort large", onclick: () => commander({action: "consigne", valeur: visee})}, "Appliquer");
-    const bouger = (s) => { visee = Math.max(p.min, Math.min(p.max, visee + s * p.pas)); touche = true; o.textContent = deg(visee); b.disabled = visee === p.consigne; };
-    b.disabled = visee === p.consigne;
-    r.push(el("div", {classe: "regle"}, el("button", {"aria-label": "Baisser", onclick: () => bouger(-1)}, "−"), o, el("button", {"aria-label": "Monter", onclick: () => bouger(1)}, "+")), b);
-  } else if (p.consigne != null || p.mode) r.push(el("p", {classe: "doux"}, p.mode === "off" ? "Thermostat éteint" : p.consigne != null ? `Consigne ${deg(p.consigne)}` : "Thermostat sans consigne unique : à régler dans Home Assistant"));
+  r.push(...reglage(p, "thermopompe"), ...(p.thermostat && p.thermopompe ? [el("hr")] : []), ...reglage(p, "thermostat"));
   if (p.lumieres) {
     r.push(el("hr"));
     for (const l of p.lumieres) r.push(el("button", {classe: "lum", "aria-pressed": String(!!l.allume), disabled: l.allume == null || !v.commandes, onclick: () => commander({action: "lumiere", lumiere: l.id, valeur: !l.allume})},
@@ -201,7 +215,7 @@ function panneauEdition() {
     if (p.points) r.push(el("p", {classe: "doux"}, "Forme libre : ses coins se modifient dans maison.yaml."));
     else r.push(el("div", {classe: "quatre"}, ...[["Gauche", "x"], ["Haut", "y"], ["Largeur", "l"], ["Hauteur", "h"]].map(([n, c]) => el("div", {}, ...champ(n, nombre(c))))));
     r.push(el("label", {classe: "coche"}, el("input", {type: "checkbox", checked: p.hors, onchange: (ev) => { ev.target.checked ? p.hors = true : delete p.hors; afficher(); }}), "Dehors (terrasse, balcon)"));
-    r.push(...champ("Température", liste(p, "temperature", "temperature")), ...champ("Humidité", liste(p, "humidite", "humidite")), ...champ("Thermostat", liste(p, "climate", "climate")), ...champ("Mouvement", liste(p, "mouvement", "mouvement")),
+    r.push(...champ("Température", liste(p, "temperature", "temperature")), ...champ("Humidité", liste(p, "humidite", "humidite")), ...champ("Thermostat", liste(p, "climate", "climate")), ...champ("Thermopompe ou climatiseur", liste(p, "thermopompe", "thermopompe")), ...champ("Mouvement", liste(p, "mouvement", "mouvement")),
       ...champ("Lumières", lum.s), lum.puces, ...champ("Portes et fenêtres", ouv.s), ouv.puces,
       el("div", {classe: "rang"}, el("button", {onclick: () => { piece = null; afficher(); }}, "Fini avec cette pièce"), el("button", {classe: "danger", onclick: () => { e.pieces = e.pieces.filter((x) => x !== p); piece = null; afficher(); }}, "Retirer la pièce")));
   } else {

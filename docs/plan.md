@@ -26,11 +26,26 @@ Ensuite, « Modifier le plan » :
 |---|---|
 | `temperature`, `humidite` | Capteurs (`sensor.`). Sans capteur, la température du thermostat est utilisée |
 | `climate` | Thermostat à régler |
+| `thermopompe` | Thermopompe ou climatiseur (`climate.`) : consigne **et** mode. Peut côtoyer un thermostat dans la même pièce |
 | `lumieres` | `light.` ou `switch.` ; la liseuse les allume et les éteint ensemble |
 | `ouvertures` | Portes, fenêtres, garage : affichage seulement |
 | `mouvement` | Affichage seulement |
 | `hors: true` | Terrasse, balcon : en pointillés |
 
-`limites` (min et max) borne toutes les consignes envoyées. `commandes: false` met tout en lecture seule.
+`limites` (min et max) borne les consignes envoyées ; en climatisation, c'est de 18 à 30 °C. `commandes: false` met tout en lecture seule.
+
+## Selon le chauffage de la maison
+
+| Installation | Comment la mettre |
+|---|---|
+| Plinthes ou convecteurs | Un `climate` par pièce |
+| Plancher chauffant | Un `climate`. Il réagit en heures : le régler peu souvent |
+| Thermopompe murale, une ou plusieurs têtes | `thermopompe` dans la pièce où est chaque tête, avec le `climate` de la plinthe s'il y en a une |
+| Système central (air ou eau), un thermostat | L'appareil dans la pièce où est le thermostat : `thermopompe` s'il climatise aussi, sinon `climate`. Un simple capteur de température dans les autres |
+| Système central à zones | Le thermostat de chaque zone, dans sa pièce principale |
+| Poêle ou foyer | Un capteur de température. Pas de commande |
+| Échangeur d'air, humidificateur, compteur | En `infos`, affichage seulement |
+
+Un appareil réglé en « chaud et froid » avec deux consignes s'affiche, mais se règle dans Home Assistant. Les modes d'une thermopompe se changent sur le téléphone ou l'ordinateur ; la liseuse règle seulement la température.
 
 **Ne pas mettre comme lumière** un interrupteur qui alimente autre chose : chauffe-eau, congélateur, pompe de puisard. Tout ce qui est sur le plan peut être éteint d'un doigt.

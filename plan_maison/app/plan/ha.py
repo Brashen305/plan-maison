@@ -1,6 +1,7 @@
 """Accès à Home Assistant. Lecture libre ; écriture sur une liste blanche :
 
-  - climate.set_temperature, seulement sur les thermostats du plan ;
+  - climate.set_temperature, seulement sur les thermostats et thermopompes du plan ;
+  - climate.set_hvac_mode, seulement sur les thermopompes du plan (un thermostat ne s'éteint pas d'ici : risque de gel) ;
   - light / switch turn_on et turn_off, seulement sur les lumières du plan.
 Tout le reste (serrures, garage, chauffe-eau, alarme…) est refusé ici, quoi que demande une page.
 """
@@ -9,6 +10,9 @@ from __future__ import annotations
 import asyncio
 
 import aiohttp
+
+
+MODES = ("off", "heat", "cool", "heat_cool", "auto", "dry", "fan_only")
 
 
 class ErreurHA(RuntimeError):
@@ -22,7 +26,7 @@ class ClientHA:
         if not jeton:
             raise ErreurHA("Aucun jeton Home Assistant (HA_TOKEN)")
         self.url, self._jeton = url.rstrip("/"), jeton
-        self.permis: dict[str, set[str]] = {"climate": set(), "lumieres": set()}
+        self.permis: dict[str, set[str]] = {"climate": set(), "thermopompes": set(), "lumieres": set()}
         self._s: aiohttp.ClientSession | None = None
 
     def _session(self) -> aiohttp.ClientSession:
@@ -66,6 +70,11 @@ class ClientHA:
         if thermostat not in self.permis["climate"]:
             raise ErreurHA("Commande refusée : ce thermostat n'est pas sur le plan")
         await self._appel("POST", "/api/services/climate/set_temperature", {"entity_id": thermostat, "temperature": consigne})
+
+    async def changer_mode(self, thermopompe: str, mode: str) -> None:
+        if thermopompe not in self.permis["thermopompes"] or mode not in MODES:
+            raise ErreurHA("Commande refusée : cette thermopompe n'est pas sur le plan, ou ce mode n'existe pas")
+        await self._appel("POST", "/api/services/climate/set_hvac_mode", {"entity_id": thermopompe, "hvac_mode": mode})
 
     async def allumer(self, lumiere: str, allume: bool) -> None:
         if lumiere not in self.permis["lumieres"] or lumiere.split(".")[0] not in ("light", "switch"):

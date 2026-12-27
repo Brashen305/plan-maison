@@ -1,6 +1,6 @@
 # Plan de maison pour Home Assistant
 
-Le plan de ta maison, étage par étage, branché sur Home Assistant : température de chaque pièce, thermostats, lumières, portes ouvertes. Sur le téléphone, l'ordinateur, et sur une **vieille liseuse** posée au mur.
+Le plan de ta maison, étage par étage, branché sur Home Assistant : température de chaque pièce, thermostats, thermopompe, lumières, portes ouvertes. Sur le téléphone, l'ordinateur, et sur une **vieille liseuse** posée au mur.
 
 ![Plan sur ordinateur](docs/images/plan.png)
 
@@ -12,8 +12,9 @@ Le plan de ta maison, étage par étage, branché sur Home Assistant : températ
 
 - **Plan à plusieurs étages**, dessiné à la souris dans la page. Il peut partir des étages et des zones déjà dans Home Assistant.
 - **Une pièce touchée** : température, humidité, consigne, lumières, porte ou fenêtre ouverte.
+- **Thermopompe ou climatiseur** : température et mode (chauffage, clim, déshumidification…), même dans une pièce qui a aussi une plinthe. [Plinthes, plancher, système central](docs/plan.md#selon-le-chauffage-de-la-maison) : tout est prévu.
 - **Écran de liseuse** : pages légères en noir et blanc, reliées par un code à 6 chiffres. Aucun jeton de Home Assistant sur la liseuse.
-- **Prudent** : il ne peut commander que les thermostats et les lumières placés sur le plan. Serrures, garage et chauffe-eau sont refusés dans le code.
+- **Prudent** : il ne peut commander que les thermostats, les thermopompes et les lumières placés sur le plan. Serrures, garage et chauffe-eau sont refusés dans le code.
 
 Aussi dans ce dépôt :
 
@@ -44,6 +45,6 @@ Ensuite : [dessiner le plan](docs/plan.md), [relier une liseuse](docs/liseuse.md
 
 ## État
 
-Première version. Vérifié avec une maison simulée et un Home Assistant 2025.12 local. **Pas encore essayé** dans Home Assistant OS, avec de vrais appareils, ni sur une vraie liseuse (l'écran vient d'une version utilisée tous les jours sur un Kindle, mais il a été réécrit pour plusieurs étages).
+Première version. Vérifié avec une maison simulée et un Home Assistant 2025.12 local (thermostat, thermopompe simulée, lumière). **Pas encore essayé** dans Home Assistant OS, avec de vrais appareils, ni sur une vraie liseuse (l'écran vient d'une version utilisée tous les jours sur un Kindle, mais il a été réécrit pour plusieurs étages).
 
 Projet indépendant de Home Assistant, d'Amazon et d'Hydro-Québec.

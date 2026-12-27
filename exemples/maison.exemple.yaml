@@ -14,7 +14,8 @@ etages:
     pieces:
       - nom: Séjour                        # pièce en L : les coins, dans l'ordre du contour
         points: [[0, 0], [20, 0], [20, 12], [12, 12], [12, 18], [0, 18]]
-        climate: climate.sejour
+        climate: climate.sejour           # la plinthe
+        thermopompe: climate.thermopompe  # l'unité murale, s'il y en a une
         humidite: sensor.sejour_humidite
         lumieres: [light.salon, light.salle_a_manger]
         mouvement: binary_sensor.sejour_mouvement

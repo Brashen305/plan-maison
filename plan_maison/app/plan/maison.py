@@ -11,16 +11,19 @@ from datetime import datetime
 from pathlib import Path
 
 from . import VERSION, config
-from .ha import ErreurHA
+from .ha import MODES, ErreurHA
 
 log = logging.getLogger("plan")
 CYCLE_S = 10
+CLIM = (18.0, 30.0)      # bornes des consignes en climatisation ; celles du plan servent au chauffage
 JOURS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 CIEL = {"sunny": ("soleil", "Ensoleillé"), "clear-night": ("lune", "Clair"), "partlycloudy": ("eclaircies", "Éclaircies"), "cloudy": ("nuage", "Nuageux"),
         "rainy": ("pluie", "Pluie"), "pouring": ("pluie", "Forte pluie"), "snowy": ("neige", "Neige"), "snowy-rainy": ("melange", "Neige et pluie"),
         "lightning": ("orage", "Orage"), "lightning-rainy": ("orage", "Orage"), "fog": ("brouillard", "Brouillard"), "hail": ("neige", "Grêle"),
         "windy": ("vent", "Venteux"), "windy-variant": ("vent", "Venteux")}
+
+NOMS_MODES = {"off": "Arrêt", "heat": "Chauffage", "cool": "Climatisation", "heat_cool": "Chaud et froid", "auto": "Auto", "dry": "Déshumidification", "fan_only": "Ventilation"}
 
 
 def nombre(v) -> float | None:
@@ -53,7 +56,7 @@ class Maison:
                 self.cfg, self.erreur_config = config.lire(self.fichier), None
             except config.ErreurConfig as e:
                 self.erreur_config = str(e)
-        self.source.permis = config.entites(self.cfg) if self.cfg else {"climate": set(), "lumieres": set()}
+        self.source.permis = config.entites(self.cfg) if self.cfg else {"climate": set(), "thermopompes": set(), "lumieres": set()}
 
     def configurer(self, d: dict) -> None:
         config.ecrire(self.fichier, config.verifier(d))
@@ -69,7 +72,7 @@ class Maison:
             r = [{"id": i, "nom": (e.get("attributes") or {}).get("friendly_name") or i} for i, e in self.etats.items()
                  if i.split(".")[0] in domaines and (genres is None or (e.get("attributes") or {}).get("device_class") in genres)]
             return sorted(r, key=lambda x: x["nom"].lower())
-        return {"temperature": l(("sensor",), ("temperature",)), "humidite": l(("sensor",), ("humidity",)), "climate": l(("climate",)),
+        return {"temperature": l(("sensor",), ("temperature",)), "humidite": l(("sensor",), ("humidity",)), "climate": l(("climate",)), "thermopompe": l(("climate",)),
                 "lumieres": l(("light", "switch")), "ouvertures": l(("binary_sensor",), ("door", "window", "opening", "garage_door")) + l(("cover",)),
                 "mouvement": l(("binary_sensor",), ("motion", "occupancy", "presence")), "meteo": l(("weather",))}
 
@@ -91,20 +94,32 @@ class Maison:
         e = self.etats.get(entite or "")
         return None if e is None or e["state"] in ("unknown", "unavailable") else e
 
-    def _piece(self, p: dict) -> dict:
-        c = self._v(p.get("climate"))
+    def _appareil(self, entite: str) -> dict:
+        """Un thermostat ou une thermopompe : sa consigne, son état et les bornes à respecter."""
+        c = self._v(entite)
         a = (c or {}).get("attributes") or {}
-        lim, consigne = self.cfg["limites"], nombre(a.get("temperature"))
+        mode, consigne = (c or {}).get("state"), nombre(a.get("temperature"))
+        mn, mx = CLIM if mode == "cool" else (self.cfg["limites"]["min"], self.cfg["limites"]["max"])
+        return {"consigne": consigne, "mode": mode, "action": a.get("hvac_action"),
+                "min": max(mn, nombre(a.get("min_temp")) or mn), "max": min(mx, nombre(a.get("max_temp")) or mx), "pas": max(.5, nombre(a.get("target_temp_step")) or .5),
+                "reglable": bool(self.cfg["commandes"] and c and mode not in ("off", "dry", "fan_only") and consigne is not None)}
+
+    def _piece(self, p: dict) -> dict:
         t = nombre((self._v(p.get("temperature")) or {}).get("state"))
         r = {k: p[k] for k in ("id", "nom", "x", "y", "l", "h", "points", "hors") if k in p}
-        r["temp"] = t if t is not None else nombre(a.get("current_temperature"))
+        r["temp"] = t if t is not None else next((x for k in ("climate", "thermopompe") if (x := nombre(((self._v(p.get(k)) or {}).get("attributes") or {}).get("current_temperature"))) is not None), None)
         r["hum"] = nombre((self._v(p.get("humidite")) or {}).get("state"))
-        r["mesure"] = bool(p.get("temperature") or p.get("climate"))
+        r["mesure"] = bool(p.get("temperature") or p.get("climate") or p.get("thermopompe"))
         if p.get("climate"):
-            r |= {"consigne": consigne, "mode": (c or {}).get("state"), "action": a.get("hvac_action"),
-                  "min": max(lim["min"], nombre(a.get("min_temp")) or lim["min"]), "max": min(lim["max"], nombre(a.get("max_temp")) or lim["max"]),
-                  "pas": max(.5, nombre(a.get("target_temp_step")) or .5),
-                  "reglable": bool(self.cfg["commandes"] and c and c["state"] != "off" and consigne is not None)}
+            r["thermostat"] = self._appareil(p["climate"])
+        if p.get("thermopompe"):
+            tp = self._v(p["thermopompe"])
+            r["thermopompe"] = self._appareil(p["thermopompe"]) | {"modes": [m for m in MODES if m in ((tp or {}).get("attributes") or {}).get("hvac_modes", [])] if tp and self.cfg["commandes"] else []}
+        # ce que le plan résume : l'appareil qui travaille, sinon la thermopompe allumée, sinon le thermostat
+        l = [r[k] for k in ("thermopompe", "thermostat") if k in r]
+        actifs = [x for x in l if x["action"] in ("heating", "cooling")]
+        r["activite"] = {"heating": "chauffe", "cooling": "climatise"}[actifs[0]["action"]] if actifs else None
+        r["vise"] = next((x["consigne"] for x in actifs + l if x["consigne"] is not None and x["mode"] not in ("off", "dry", "fan_only")), None)
         if p.get("lumieres"):
             r["lumieres"] = [{"id": i, "nom": ((self.etats.get(i) or {}).get("attributes") or {}).get("friendly_name") or i,
                               "allume": None if self._v(i) is None else self._v(i)["state"] == "on"} for i in p["lumieres"]]
@@ -147,12 +162,18 @@ class Maison:
         if p is None:
             raise config.ErreurConfig("Pièce inconnue")
         if d["action"] == "consigne":
-            v, vue = nombre(d["valeur"]), self._piece(p)
-            if v is None or not vue.get("reglable"):
+            quoi = d.get("appareil") or ("thermostat" if p.get("climate") else "thermopompe")
+            v, vue = nombre(d["valeur"]), self._piece(p).get(quoi) if quoi in ("thermostat", "thermopompe") else None
+            if v is None or not vue or not vue["reglable"]:
                 raise config.ErreurConfig("Cette pièce ne se règle pas en ce moment")
             v = round(min(vue["max"], max(vue["min"], v)) * 2) / 2
-            await self.source.regler(p["climate"], v)
-            dit = f"{p['nom']} : {v:.1f}°".replace(".", ",")
+            await self.source.regler(p["climate" if quoi == "thermostat" else "thermopompe"], v)
+            dit = f"{p['nom']}{', thermopompe' if quoi == 'thermopompe' else ''} : {v:.1f}°".replace(".", ",")
+        elif d["action"] == "mode":
+            if d["valeur"] not in self._piece(p).get("thermopompe", {}).get("modes", []):
+                raise config.ErreurConfig("Ce mode n'existe pas sur cette thermopompe")
+            await self.source.changer_mode(p["thermopompe"], d["valeur"])
+            dit = f"{p['nom']}, thermopompe : {NOMS_MODES[d['valeur']].lower()}"
         elif d["action"] == "lumiere":
             cibles = [i for i in p.get("lumieres", []) if d.get("lumiere") in (None, i)]
             if not cibles:

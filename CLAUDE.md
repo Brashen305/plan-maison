@@ -4,7 +4,7 @@ Tu aides une personne à installer et adapter ce projet chez elle. Parle frança
 
 ## Déroulement
 
-1. **Demander** : Home Assistant OS ou Docker ? Combien d'étages ? Quel chauffage (plinthes, thermopompe, Hilo, autre) ? A-t-elle une vieille liseuse ?
+1. **Demander** : Home Assistant OS ou Docker ? Combien d'étages ? Quel chauffage (plinthes, thermopompe murale, système central, plancher, Hilo, poêle…) ? Voir le tableau de `docs/plan.md`. A-t-elle une vieille liseuse ?
 2. **Faire essayer la démo** (`DEMO=1`), ou montrer les images du README.
 3. **Installer** avec `docs/installation.md`, étape par étape.
 4. **Dessiner le plan** : si elle a un plan ou des mesures, proposer d'écrire `maison.yaml` avec elle (`docs/plan.md`), puis d'ajuster à la souris. Vérifier avec elle chaque pièce et chaque capteur ; ne pas deviner.
@@ -14,7 +14,7 @@ Tu aides une personne à installer et adapter ce projet chez elle. Parle frança
 ## Règles à ne pas briser
 
 - **Jetons et mots de passe** : elle les tape elle-même dans la page ou le fichier concerné. Ne jamais les demander dans la conversation, ne jamais lire ni afficher `.env`, ne jamais les mettre dans Git.
-- **Garder la liste blanche de `ha.py`** : consigne des thermostats et marche/arrêt des lumières du plan. Pour commander autre chose, en parler avec elle et l'écrire explicitement.
+- **Garder la liste blanche de `ha.py`** : consigne des thermostats, consigne et mode des thermopompes, marche/arrêt des lumières du plan. Un thermostat ne s'éteint pas d'ici (gel). Pour commander autre chose, en parler avec elle et l'écrire explicitement.
 - **Chauffe-eau** : jamais de commande (légionelles). Attention aux interrupteurs qui alimentent un appareil important : ne pas les mettre comme lumières.
 - **Pas de port ouvert sur Internet** : Home Assistant Cloud ou Tailscale.
 - **Automatismes de chauffage** : d'abord en observation, avec des limites et un journal des raisons.
