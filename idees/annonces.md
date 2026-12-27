@@ -1,0 +1,41 @@
+# Annonces
+
+Une voix dans la maison est utile si elle est **rare**. Les nôtres :
+
+| Annonce | Quand |
+|---|---|
+| Défi Hilo | Quand il est annoncé, puis 15 min avant la pointe, puis à la fin |
+| Collecte | La veille à 19 h |
+| Alerte d'Environnement Canada | Dès sa parution, une seule fois, résumée en une phrase |
+| Déneigement | Le soir, si les feux de la rue sont allumés |
+
+## Les règles qui comptent
+
+- **Heures de silence**, différentes la semaine et la fin de semaine. Ce qui arrive la nuit est dit au matin.
+- **Seulement s'il y a quelqu'un**, sinon c'est gardé pour le retour, tant que c'est encore utile.
+- **Une fois chacune.**
+- **Un volume fixe pour l'annonce**, puis celui d'avant est remis.
+- **Un interrupteur par sorte d'annonce.** Sans lui, quelqu'un finit par débrancher le haut-parleur.
+
+## Exemple : la collecte
+
+```yaml
+alias: "Annonce : collecte demain"
+triggers:
+  - {trigger: time, at: "19:00:00"}
+conditions:
+  - {condition: time, weekday: [thu]}
+  - {condition: numeric_state, entity_id: zone.home, above: 0}
+actions:
+  - action: tts.speak
+    target: {entity_id: tts.ma_voix}
+    data:
+      media_player_entity_id: media_player.salon
+      message: "Rappel : collecte demain matin."
+```
+
+`zone.home` compte les personnes présentes. Penser aux semaines décalées par un jour férié.
+
+## Déneigement (Ville de Québec)
+
+La Ville publie l'état de ses feux clignotants. [`extraits/deneigement.py`](extraits/deneigement.py) dit si un feu à moins de 120 m est allumé ou programmé. Garder la Ville comme référence avant de laisser l'auto dans la rue : une lecture peut manquer.

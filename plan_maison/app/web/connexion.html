@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Plan de maison</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="web/style.css"></head>
+<body><form id="f" class="connexion"><h1>Plan de maison</h1><label for="m">Mot de passe</label><input id="m" type="password" autocomplete="current-password" required autofocus>
+<button class="fort">Entrer</button><p id="e" role="alert"></p></form>
+<script>
+document.getElementById("f").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const r = await fetch("connexion", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mot_de_passe: document.getElementById("m").value})});
+  if (r.ok) location.reload(); else document.getElementById("e").textContent = (await r.json()).erreur;
+};
+</script></body></html>

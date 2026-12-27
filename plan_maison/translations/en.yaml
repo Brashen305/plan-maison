@@ -1,0 +1,7 @@
+configuration:
+  demo:
+    name: Demo house
+    description: Shows a made-up house without touching yours.
+  mot_de_passe:
+    name: Password (direct access)
+    description: Opens the page on port 8099 without going through Home Assistant. Empty = closed.

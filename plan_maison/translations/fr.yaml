@@ -1,0 +1,7 @@
+configuration:
+  demo:
+    name: Maison de démonstration
+    description: Affiche une maison inventée, sans toucher à la tienne.
+  mot_de_passe:
+    name: Mot de passe (accès direct)
+    description: Pour ouvrir la page sur le port 8099 sans passer par Home Assistant. Vide = porte fermée.

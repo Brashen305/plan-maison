@@ -1,0 +1,13 @@
+services:
+  plan:
+    build: ../plan_maison
+    container_name: plan-maison
+    restart: unless-stopped
+    environment:
+      TZ: "${TZ:-America/Toronto}"
+      HA_URL: "${HA_URL:?voir exemple.env}"
+      HA_TOKEN: "${HA_TOKEN:?voir exemple.env}"
+      MOT_DE_PASSE: "${MOT_DE_PASSE:?voir exemple.env}"
+      DOSSIER_DONNEES: /donnees
+    volumes: ["./donnees:/donnees"]
+    ports: ["8099:8099"]

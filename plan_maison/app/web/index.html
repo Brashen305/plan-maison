@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Plan de maison</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header>
+  <div><h1 id="nom">Plan de maison</h1><p id="etat" role="status">Connexion…</p></div>
+  <div id="dehors"></div>
+</header>
+<nav id="etages" aria-label="Étages"></nav>
+<main>
+  <section id="cadre" aria-label="Plan de l'étage"><svg id="plan" role="group"></svg><p id="vide" hidden></p></section>
+  <aside id="panneau" aria-live="polite"></aside>
+</main>
+<footer><button id="modifier" class="lien">Modifier le plan</button><button id="ecrans" class="lien">Relier une liseuse</button><span id="version"></span></footer>
+<div id="avis" role="status" hidden></div>
+<script src="web/app.js"></script>
+</body>
+</html>

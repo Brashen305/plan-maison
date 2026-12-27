@@ -1,0 +1,14 @@
+# Vue 3D
+
+Une image de la maison vue d'en haut, en coupe, où chaque pièce s'éclaire quand elle chauffe.
+
+Ce n'est pas de la 3D en direct : ce sont des **images calculées d'avance**, ce qui reste fluide partout.
+
+1. Décrire la maison en Python avec Blender (`pip install bpy`) : murs, planchers, meubles simples, aux cotes du plan. Une fonction `boite(x0, y0, x1, y1, bas, haut, matière)` fait 80 % du travail.
+2. Calculer une image par ambiance (jour, nuit, hiver, été) avec une caméra **orthographique** : une position du plan tombe toujours au même endroit de l'image.
+3. Calculer une image par appareil, **tout éteint sauf sa lueur**. Le noir devient transparent.
+4. Dans la page, empiler l'image de fond et les lueurs, affichées quand l'appareil chauffe. Les étiquettes se placent avec les coordonnées exportées par le script.
+
+À prévoir : une vingtaine de minutes de calcul au complet, beaucoup d'allers-retours pour les meubles, et des photos de chaque pièce. Pour une maison, faire une image par étage.
+
+Leçons : adoucir les lueurs sur les planchers pâles, sinon la pièce semble brûlée ; et comparer toute source extérieure (carte, photo de rue) au vrai plan. Une épingle de carte peut montrer la maison du voisin.

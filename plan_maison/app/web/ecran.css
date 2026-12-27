@@ -1,0 +1,39 @@
+/* Écran de liseuse : 600 px de large, niveaux de gris, sans flex ni grid (vieux navigateur), aucune animation. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff;color:#111;font-family:"Amazon Ember",Arial,Helvetica,sans-serif;width:600px;overflow:hidden}
+#page{position:relative;width:600px}
+button{font-family:inherit;color:#111;background:#fff;border:2px solid #111;border-radius:0;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;font-size:18px;font-weight:700;padding:0;vertical-align:top}
+#tete{position:absolute;left:16px;top:8px;width:568px;height:54px;border-bottom:3px solid #111}
+#ciel{position:relative;float:right;text-align:right;padding-left:58px;min-height:48px}
+#ext-i{position:absolute;left:0;top:-1px;width:48px;height:48px}
+#ext-i svg{display:block}
+.gros{font-size:26px;font-weight:700;line-height:28px}
+#date,#ext-sub{font-size:15px;line-height:19px}
+#etages{position:absolute;left:16px;top:70px;width:568px;height:44px}
+#etages button{float:left;height:44px;font-size:16px;overflow:hidden;white-space:nowrap;margin-right:-2px}
+#etages button.sel{background:#555;color:#fff}
+#plan{position:absolute;left:16px;width:568px;overflow:hidden}
+#plan svg{display:block}
+#plan g{cursor:pointer}
+#panneau{position:absolute;left:16px;width:568px;height:182px;border:3px solid #111;padding:10px 14px}
+#gauche{float:left;width:225px;overflow:hidden}
+#droite{float:right;width:300px}
+#nom{font-size:23px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#temp{font-size:62px;font-weight:700;line-height:70px}
+#sous{font-size:15px;line-height:20px;height:60px;overflow:hidden}
+#regl{height:76px;line-height:76px;text-align:center;margin-bottom:10px}
+#regl button{width:84px;height:76px;border-width:3px;font-size:42px;line-height:66px}
+#moins{float:left}#plus{float:right}
+#visee{font-size:42px;font-weight:700}
+#boutons button{width:145px;height:66px;border-width:3px;float:left}
+#boutons button+button{float:right}
+#boutons .seul{width:300px}
+#appliquer{background:#555;color:#fff}
+#sous.msg{font-weight:700;font-size:17px}
+#pied{position:absolute;left:0;width:600px;height:28px;line-height:28px;padding:0 16px;font-size:14px;color:#333}
+#tourner{float:right;width:170px;height:26px;line-height:22px;font-size:14px;font-weight:400;border-width:1px}
+#pied.vieux{background:#555;color:#fff;font-weight:700;font-size:15px}
+.envers{-webkit-transform:rotate(180deg);transform:rotate(180deg);-webkit-transform-origin:50% 50%;transform-origin:50% 50%}
+#jumeler{padding:60px 40px;font-size:20px;line-height:30px}
+#jumeler h1{font-size:34px;margin-bottom:24px}
+#code{font-size:76px;font-weight:700;letter-spacing:10px;line-height:130px;text-align:center;border:3px solid #111;margin:30px 0}

@@ -1,0 +1,23 @@
+nom: Notre maison
+meteo: weather.maison
+exterieur: sensor.exterieur_temperature    # facultatif : sinon, celle de la météo
+commandes: true                            # false : lecture seule
+limites: {min: 14, max: 23}                # aucune consigne envoyée hors de ces bornes
+infos:                                     # six au plus
+  - {nom: Consommation, entite: sensor.maison_puissance}
+etages:
+  - nom: Sous-sol
+    pieces:
+      - {nom: Salle familiale, x: 0, y: 0, l: 18, h: 14, temperature: sensor.familiale_temperature, climate: climate.familiale, lumieres: [light.familiale]}
+      - {nom: Mécanique, x: 18, y: 0, l: 10, h: 14, temperature: sensor.mecanique_temperature}
+  - nom: Rez-de-chaussée
+    pieces:
+      - nom: Séjour                        # pièce en L : les coins, dans l'ordre du contour
+        points: [[0, 0], [20, 0], [20, 12], [12, 12], [12, 18], [0, 18]]
+        climate: climate.sejour
+        humidite: sensor.sejour_humidite
+        lumieres: [light.salon, light.salle_a_manger]
+        mouvement: binary_sensor.sejour_mouvement
+      - {nom: Entrée, x: 12, y: 12, l: 8, h: 6, ouvertures: [binary_sensor.porte_entree]}
+      - {nom: Garage, x: 20, y: 0, l: 14, h: 18, ouvertures: [cover.garage]}
+      - {nom: Terrasse, x: 0, y: -8, l: 20, h: 8, hors: true}

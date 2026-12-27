@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q -r plan_maison/app/requirements.txt pytest
+      - run: python -m pytest -q tests
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t plan-maison plan_maison
+      - run: |
+          docker run -d --name essai -e DEMO=1 -p 8099:8099 plan-maison
+          for i in $(seq 20); do curl -fs localhost:8099/sante && exit 0; sleep 2; done
+          docker logs essai; exit 1
