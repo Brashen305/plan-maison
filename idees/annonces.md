@@ -12,7 +12,7 @@ Une voix dans la maison est utile si elle est **rare**. Les nôtres :
 ## Les règles qui comptent
 
 - **Heures de silence**, différentes la semaine et la fin de semaine. Ce qui arrive la nuit est dit au matin.
-- **Seulement s'il y a quelqu'un**, sinon c'est gardé pour le retour, tant que c'est encore utile.
+- **À la bonne personne.** Un rappel (poubelles, météo) attend que la personne visée soit là : un invité ne compte pas. Le nôtre a été dit à un invité, trois minutes après notre départ, et jamais répété. Il est maintenant gardé pour le retour, tant qu'il est encore utile, et dit 5 minutes après l'arrivée.
 - **Une fois chacune.**
 - **Un volume fixe pour l'annonce**, puis celui d'avant est remis.
 - **Un interrupteur par sorte d'annonce.** Sans lui, quelqu'un finit par débrancher le haut-parleur.
@@ -34,7 +34,7 @@ actions:
       message: "Rappel : collecte demain matin."
 ```
 
-`zone.home` compte les personnes présentes. Penser aux semaines décalées par un jour férié.
+`zone.home` compte les personnes suivies par Home Assistant, pas les invités. Cette automatisation simple ne répète rien : si tout le monde est sorti à 19 h, le rappel est perdu. Penser aux semaines décalées par un jour férié.
 
 ## Déneigement (Ville de Québec)
 
