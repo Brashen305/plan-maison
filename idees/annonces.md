@@ -12,7 +12,7 @@ Une voix dans la maison est utile si elle est **rare**. Les nôtres :
 ## Les règles qui comptent
 
 - **Heures de silence**, différentes la semaine et la fin de semaine. Ce qui arrive la nuit est dit au matin.
-- **À la bonne personne.** Un rappel (poubelles, météo) attend que la personne visée soit là : un invité ne compte pas. Le nôtre a été dit à un invité, trois minutes après notre départ, et jamais répété. Il est maintenant gardé pour le retour, tant qu'il est encore utile, et dit 5 minutes après l'arrivée.
+- **À la bonne personne.** Un rappel (poubelles, météo) attend que la personne visée soit là : un invité ne compte pas pour les poubelles (mais il entend la météo : il sort aussi). Le nôtre a été dit à un invité, trois minutes après notre départ, et jamais répété. Il est maintenant gardé pour le retour, tant qu'il est encore utile, et dit 5 minutes après l'arrivée.
 - **Une fois chacune.**
 - **Un volume fixe pour l'annonce**, puis celui d'avant est remis.
 - **Un interrupteur par sorte d'annonce.** Sans lui, quelqu'un finit par débrancher le haut-parleur.
