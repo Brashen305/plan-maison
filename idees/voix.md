@@ -23,10 +23,21 @@ actions:
       - set_conversation_response: "Je peux régler le salon entre 15 et 23 degrés."
 ```
 
-`{temperature}` attrape ce qui est dit à cet endroit : toujours vérifier la valeur avant d'agir. Une phrase ne peut contenir ni apostrophe ni ponctuation.
+`{temperature}` attrape ce qui est dit à cet endroit : toujours vérifier la valeur avant d'agir. Les apostrophes sont acceptées, pas le reste de la ponctuation.
+
+## Une voix naturelle, en local
+
+Le module officiel **Piper** remplace la voix de Google Traduction. Voix françaises : Siwis ou Jessica (femmes), Pierre ou Tom (hommes), accent de France. Sur un portable de 2012, une phrase est prête en une seconde ou moins, après une première à six secondes. Attention : Home Assistant répond « ok » à `tts.speak` même si la voix est en panne. Garder l'ancienne en secours.
 
 ## Leçons
 
+- **Prévoir beaucoup de tournures.** Speech-to-Phrase ne comprend que les phrases prévues : « **dans** la salle de bain » en plus de « de la », « pour aujourd'hui », « s'il te plaît », « il va-tu neiger ». Noter les phrases ratées et les ajouter.
+- **Redémarrer Speech-to-Phrase après chaque changement**, sinon le micro n'apprend pas les nouvelles phrases.
+- **Une phrase inconnue peut être prise pour une voisine** : « allume le chauffe-eau » était entendu « allume le chauffage au bureau ». Prévoir les demandes interdites exprès, pour répondre non.
+- **Écrire les pièces en toutes lettres** plutôt qu'avec un mot variable : un appareil inconnu n'est alors jamais accepté.
+- Vérifier une phrase sans rien allumer : Outils de développement > Assist.
+- Dire la réponse sur un haut-parleur de la maison : le téléphone est souvent en silencieux. Sauf pour la musique : une réponse la couperait.
+- Répondre comme on parle : « de la neige ce soir, autour de zéro », pas « neige, 0 degrés ».
 - **N'exposer à Assist que ce qu'on accepte de commander à la voix.** Pas le chauffe-eau, pas les serrures. Désactiver « Exposer les nouvelles entités ».
 - Donner des surnoms aux pièces : buanderie, lavage, salle de lavage.
 - La voix doit suivre les mêmes règles que les boutons : mêmes limites, même durée. « Mets le salon à 20 » vaut trois heures chez nous, puis l'horaire reprend.
