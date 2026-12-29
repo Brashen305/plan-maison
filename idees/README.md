@@ -14,6 +14,7 @@ Ce que nous avons construit autour du chauffage d'un appartement, avec des therm
 | [Absence et invités](absence-et-invites.md) | Maison vide au frais, retour au chaud, code QR pour la chambre d'amis | Moyen |
 | [Modèle thermique](modele-thermique.md) | Prédire chaque pièce pour préchauffer juste assez | Gros |
 | [Vue 3D](vue-3d.md) | La maison en 3D, avec les pièces qui chauffent | Gros |
+| [Aspirateur robot](aspirateur.md) | Zones, eau par plancher et départs quand la maison est vide (plan, pas encore essayé) | Moyen |
 | [Travailler avec Claude](avec-claude.md) | Comment garder un projet comme ça en main | — |
 
 Les petits programmes de [`extraits/`](extraits) se lancent et se copient seuls (Python, sans dépendance) ; les tests du dépôt les vérifient.
