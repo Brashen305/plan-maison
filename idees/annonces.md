@@ -35,7 +35,7 @@ actions:
       message: "Rappel : collecte demain matin."
 ```
 
-`zone.home` compte les personnes suivies par Home Assistant, pas les invités. Cette automatisation simple ne répète rien : si tout le monde est sorti à 19 h, le rappel est perdu. Penser aux semaines décalées par un jour férié.
+`zone.home` compte les personnes suivies par Home Assistant, pas les invités. Cette automatisation simple ne répète rien : si tout le monde est sorti à 19 h, le rappel est perdu. Penser aux semaines décalées par un jour férié. Mieux que des dates écrites à la main : le module communautaire [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule) lit le calendrier de plusieurs villes, dont Québec, Lévis, Laval, Longueuil et Montréal, congés compris. Garder le dernier calendrier lu et une règle simple en secours : un site de ville peut changer.
 
 ## Déneigement (Ville de Québec)
 
