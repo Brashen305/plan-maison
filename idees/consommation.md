@@ -10,7 +10,7 @@ Le compteur (par Hilo ou un autre moyen) et chaque plinthe donnent leur puissanc
 
 `thermopompe ≈ compteur − appareils mesurés − consommation de base`
 
-Deux pièges : sauter les moments où le chauffe-eau tourne (3 kW lus avec un léger décalage faussent tout), et prendre la médiane de trois relevés (la bouilloire n'est pas une thermopompe). C'est une estimation, à présenter comme telle.
+Trois pièges : plafonner à ce que l'appareil peut tirer, et compter zéro quand il est au repos (sinon un four ou une sécheuse passe pour de la thermopompe) ; sauter les moments où le chauffe-eau tourne (3 kW lus avec un léger décalage faussent tout), et prendre la médiane de trois relevés (la bouilloire n'est pas une thermopompe). C'est une estimation, à présenter comme telle.
 
 ## 3. Compter le coût
 

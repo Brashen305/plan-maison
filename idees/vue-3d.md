@@ -13,4 +13,6 @@ Ce n'est pas de la 3D en direct : ce sont des **images calculées d'avance**, ce
 
 Leçons : adoucir les lueurs sur les planchers pâles, sinon la pièce semble brûlée ; et comparer toute source extérieure (carte, photo de rue) au vrai plan. Une épingle de carte peut montrer la maison du voisin.
 
+**Sur téléphone**, la vue complète est trop petite pour tout montrer : n'y garder que les températures, et s'approcher de la pièce touchée (un simple agrandissement de l'image). Trois pages à glisser (3D, plan, réglages) évitent de descendre jusqu'aux réglages : la pièce choisie suit d'une page à l'autre, et une petite fiche en bas donne la température, la consigne et deux flèches.
+
 Pour les meubles, partir des mesures et du plan, pas d'une photo : la perspective trompe facilement d'un mètre. Montrer un croquis rapide (peu de calcul) avant de lancer les images finales. Et couper bas les murs du côté de la caméra, sinon ils cachent ce qui est derrière. Noter ce qui est inventé ou déplacé, pour ne pas s'y fier plus tard.
