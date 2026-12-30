@@ -204,8 +204,28 @@ def test_versions_et_pages():
     web = RACINE / "plan_maison" / "app" / "web"
     ecran = (web / "ecran.js").read_text(encoding="utf-8")
     assert not re.search(r"=>|\blet\b|\bconst\b|`", ecran)                                   # vieux navigateur
-    for f in ("index.html", "connexion.html", "ecran.html", "app.js", "ecran.js"):
+    for f in ("index.html", "connexion.html", "ecran.html", "app.js", "vue3d.js", "ecran.js"):
         assert not re.search(r"""["'(]/(api|web)/""", (web / f).read_text(encoding="utf-8")), f   # adresses relatives (Home Assistant)
+
+
+def test_vue3d_affichage_seulement_et_murs(tmp_path):
+    """La 3D ne lit et n'envoie rien ; un mur partagé est intérieur, un côté libre est extérieur, même pour une pièce en L."""
+    import shutil
+    import subprocess
+    web = RACINE / "plan_maison" / "app" / "web"
+    js, page = (web / "vue3d.js").read_text(encoding="utf-8"), (web / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r"fetch|api\(|XMLHttp|WebSocket", js) and page.index("vue3d.js") < page.index("app.js")
+    if not shutil.which("node"):
+        pytest.skip("node absent")
+    essai = js + """
+      const coins = (p) => p.points || [[p.x, p.y], [p.x + p.l, p.y], [p.x + p.l, p.y + p.h], [p.x, p.y + p.h]];
+      const L = {points: [[0, 0], [20, 0], [20, 12], [12, 12], [12, 18], [0, 18]]}, E = {x: 12, y: 12, l: 8, h: 6};
+      const somme = (p, o, f) => Vue3D.cotes(p, o).filter(f).reduce((s, c) => s + Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]), 0);
+      console.log(JSON.stringify([somme(L, [E], (c) => c.dehors), somme(L, [E], (c) => !c.dehors), somme(E, [L], (c) => c.dehors), somme(E, [], (c) => c.fond)]));"""
+    f = tmp_path / "essai.js"
+    f.write_text(essai, encoding="utf-8")
+    r = json.loads(subprocess.run(["node", str(f)], capture_output=True, text=True, check=True).stdout)
+    assert r == pytest.approx([62, 14, 14, 14])
 
 
 def test_liens_internes():

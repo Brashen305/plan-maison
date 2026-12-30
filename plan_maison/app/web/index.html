@@ -15,11 +15,12 @@
 </header>
 <nav id="etages" aria-label="Étages"></nav>
 <main>
-  <section id="cadre" aria-label="Plan de l'étage"><svg id="plan" role="group"></svg><p id="vide" hidden></p></section>
+  <section id="cadre" aria-label="Plan de l'étage"><div id="vues" class="vues" role="group" aria-label="Affichage"></div><svg id="plan" role="group"></svg><p id="vide" hidden></p></section>
   <aside id="panneau" aria-live="polite"></aside>
 </main>
 <footer><button id="modifier" class="lien">Modifier le plan</button><button id="ecrans" class="lien">Relier une liseuse</button><span id="version"></span></footer>
 <div id="avis" role="status" hidden></div>
+<script src="web/vue3d.js"></script>
 <script src="web/app.js"></script>
 </body>
 </html>

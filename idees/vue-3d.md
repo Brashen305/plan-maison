@@ -1,5 +1,7 @@
 # Vue 3D
 
+> **Une vue 3D simple est déjà dans l'application** (bouton « 3D », depuis la version 0.3.0) : elle se fabrique toute seule à partir du plan. Cette page décrit l'étape suivante, une image réaliste avec les meubles, faite à la main.
+
 Une image de la maison vue d'en haut, en coupe, où chaque pièce s'éclaire quand elle chauffe.
 
 Ce n'est pas de la 3D en direct : ce sont des **images calculées d'avance**, ce qui reste fluide partout.

@@ -4,6 +4,8 @@ Le plan de ta maison, étage par étage, branché sur Home Assistant : températ
 
 ![Plan sur ordinateur](docs/images/plan.png)
 
+![Vue 3D](docs/images/vue3d.png)
+
 | Sur le téléphone | Sur une liseuse |
 |---|---|
 | ![Téléphone](docs/images/telephone.png) | ![Liseuse](docs/images/liseuse.png) |
@@ -11,6 +13,7 @@ Le plan de ta maison, étage par étage, branché sur Home Assistant : températ
 ## Ce que ça fait
 
 - **Plan à plusieurs étages**, dessiné à la souris dans la page. Il peut partir des étages et des zones déjà dans Home Assistant.
+- **Vue 3D** en un toucher : chaque étage en relief, fabriqué tout seul à partir du plan. Une lueur montre ce qui chauffe, ce qui climatise et les lumières allumées.
 - **Une pièce touchée** : température, humidité, consigne, lumières, porte ou fenêtre ouverte.
 - **Thermopompe ou climatiseur** : température et mode (chauffage, clim, déshumidification…), même dans une pièce qui a aussi une plinthe. [Plinthes, plancher, système central](docs/plan.md#selon-le-chauffage-de-la-maison) : tout est prévu.
 - **Écran de liseuse** : pages légères en noir et blanc, reliées par un code à 6 chiffres. Aucun jeton de Home Assistant sur la liseuse.

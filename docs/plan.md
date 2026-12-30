@@ -12,6 +12,12 @@ Ensuite, « Modifier le plan » :
 
 **L'unité est libre** (pieds ou mètres) : seules les proportions comptent. Garder la même partout, et partir du mur extérieur pour que les étages se ressemblent.
 
+## En 3D
+
+Le bouton « 3D », au-dessus du plan, met l'étage en relief. Rien à préparer : murs et planchers viennent des mêmes pièces. Le choix est gardé sur chaque appareil, et on modifie toujours le plan à plat.
+
+Pour un beau résultat, **coller les pièces l'une contre l'autre** : un petit espace entre deux pièces donne deux murs. Cocher « Dehors » pour une terrasse : elle devient un plancher de bois, sans murs.
+
 ## Dans le fichier
 
 `maison.yaml` permet en plus les **pièces en L** (`points`, dans l'ordre du contour) et les **infos** affichées partout. Exemple complet : [`exemples/maison.exemple.yaml`](../exemples/maison.exemple.yaml).

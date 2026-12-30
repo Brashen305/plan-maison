@@ -33,7 +33,7 @@ Tu aides une personne à installer et adapter ce projet chez elle. Parle frança
 | `serveur.py` | API et accès (Home Assistant, mot de passe, code d'écran) |
 | `demo.py` | Maison simulée, pour la démo et les tests |
 
-Pages dans `app/web/` : `app.js` (plan et éditeur), `ecran.js` (liseuse : **ES5 seulement**, sans flex ni grid, vieux navigateur). Les adresses restent relatives : Home Assistant sert la page sous un autre chemin.
+Pages dans `app/web/` : `app.js` (plan et éditeur), `vue3d.js` (le même plan en relief, calculé dans la page, affichage seulement), `ecran.js` (liseuse : **ES5 seulement**, sans flex ni grid, vieux navigateur). Les adresses restent relatives : Home Assistant sert la page sous un autre chemin.
 
 Avant de livrer un changement : `pip install -r plan_maison/app/requirements.txt pytest`, puis `python -m pytest -q tests`. Augmenter la version dans `plan_maison/config.yaml` **et** `app/plan/__init__.py`, sinon Home Assistant ne propose pas la mise à jour.
 

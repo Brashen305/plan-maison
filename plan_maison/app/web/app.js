@@ -2,6 +2,12 @@
 const $ = (s) => document.querySelector(s), SVG = "http://www.w3.org/2000/svg";
 let maison = null, etage = null, piece = null, visee = {}, touche = false, edition = null, choix = {}, prochain = 0;
 
+/* « plan » ou « 3d », gardé sur cet appareil ; on modifie toujours le plan à plat */
+let vue = "plan";
+try { vue = localStorage.getItem("vue") === "3d" ? "3d" : "plan"; } catch { /* stockage refusé */ }
+const voir = (v) => { vue = v; try { localStorage.setItem("vue", v); } catch { /* idem */ } afficher(); };
+const ouvrir = (id) => { piece = id; touche = false; afficher(); };
+
 const deg = (v) => v == null ? "–" : v.toFixed(1).replace(".", ",").replace("-", "−") + "°";
 const el = (nom, attrs = {}, ...enfants) => {
   const e = document.createElement(nom);
@@ -59,9 +65,11 @@ const courant = () => (edition ? edition.etages : maison?.etages || []).find((e)
 
 function dessiner() {
   const s = $("#plan"), e = courant(), ps = e?.pieces || [];
-  s.replaceChildren();
+  $("#vues").hidden = !!edition || !ps.length;
+  s.replaceChildren(); $("#cadre").classList.toggle("en3d", vue === "3d" && !edition && ps.length > 0);
   $("#vide").hidden = ps.length > 0; s.style.display = ps.length ? "" : "none";
   if (!ps.length) { $("#vide").textContent = edition ? "Étage vide : ajoute une pièce dans le panneau." : "Aucune pièce sur cet étage."; return; }
+  if (vue === "3d" && !edition) { Vue3D.dessiner(s, ps, piece, ouvrir); return; }
   const bs = ps.map(boite), x = Math.min(...bs.map((b) => b.x)), y = Math.min(...bs.map((b) => b.y)), X = Math.max(...bs.map((b) => b.X)), Y = Math.max(...bs.map((b) => b.Y));
   const m = edition ? 4 : .6, k = Math.max(X - x, Y - y) / 100;                       // k : épaisseur des traits, selon la taille de la maison
   if (!edition?.glisse) s.setAttribute("viewBox", `${x - m} ${y - m} ${X - x + 2 * m} ${Y - y + 2 * m}`);
@@ -80,9 +88,8 @@ function dessiner() {
     if (!p.hors || edition) {
       g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
       g.setAttribute("aria-label", `${p.nom}${!edition && t != null ? `, ${deg(t)}` : ""}${!edition && p.lumieres?.some((l) => l.allume) ? ", lumière allumée" : ""}`);
-      const ouvrir = () => { piece = p.id; touche = false; afficher(); };
-      if (edition) g.onpointerdown = (ev) => glisser(ev, p, false); else g.onclick = ouvrir;
-      g.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ouvrir(); } else if (edition) deplacer(ev, p); };
+      if (edition) g.onpointerdown = (ev) => glisser(ev, p, false); else g.onclick = () => ouvrir(p.id);
+      g.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ouvrir(p.id); } else if (edition) deplacer(ev, p); };
     }
     s.append(g);
     if (edition && p.id === piece && !p.points) {
@@ -109,6 +116,7 @@ function afficher() {
   if (!l.some((e) => e.id === etage)) { etage = (l.find((e) => /rez|principal|1er/i.test(e.nom)) || l[0]).id; piece = null; }
   if (!courant().pieces.some((p) => p.id === piece)) piece = edition ? null : (courant().pieces.find((p) => !p.hors) || {}).id;
   $("#etages").replaceChildren(...l.map((e) => el("button", {"aria-current": String(e.id === etage), onclick: () => { etage = e.id; piece = null; touche = false; afficher(); }}, e.nom)));
+  $("#vues").replaceChildren(...[["plan", "Plan"], ["3d", "3D"]].map(([v, n]) => el("button", {"aria-pressed": String(v === vue), onclick: () => voir(v)}, n)));
   $("#modifier").hidden = $("#ecrans").hidden = !!edition;
   dessiner();
   edition ? panneauEdition() : panneau();
@@ -139,7 +147,8 @@ function panneau() {
   if (a.dataset.vue === "ecrans" || a.contains(document.activeElement) && a.dataset.piece === piece && touche) return;
   a.dataset.piece = piece;
   if (!p) { a.replaceChildren(el("p", {classe: "doux"}, "Touche une pièce pour la voir et la régler.")); return; }
-  const r = [el("h2", {}, p.nom)];
+  const l = courant().pieces.filter((x) => !x.hors), aller = (s) => ouvrir(l[(l.indexOf(p) + s + l.length) % l.length].id);
+  const r = [el("div", {classe: "titre"}, el("h2", {}, p.nom), ...(l.length > 1 ? [el("button", {"aria-label": "Pièce précédente", onclick: () => aller(-1)}, "‹"), el("button", {"aria-label": "Pièce suivante", onclick: () => aller(1)}, "›")] : []))];
   if (p.mesure) r.push(el("div", {classe: "temp"}, deg(p.temp)));
   r.push(...reglage(p, "thermopompe"), ...(p.thermostat && p.thermopompe ? [el("hr")] : []), ...reglage(p, "thermostat"));
   if (p.lumieres) {
@@ -251,5 +260,6 @@ async function relire() {
   catch (e) { $("#etat").className = "mal"; $("#etat").textContent = "Pas de réponse du serveur, nouvel essai…"; }
 }
 async function boucle() { clearTimeout(prochain); if (!document.hidden) await relire(); prochain = setTimeout(boucle, 10000); }
+new ResizeObserver(() => { if (vue === "3d" && !edition && maison?.configuree) dessiner(); }).observe($("#cadre"));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) boucle(); });
 boucle();
