@@ -25,4 +25,4 @@ Garder dans un fichier les pièces (plancher, eau, aspiration), les zones interd
 
 ## Départs automatiques
 
-D'abord une semaine en simulation, avec la raison écrite à chaque fois. Partir seulement si tout est vrai : maison vide, aucun invité, batterie pleine, aucune erreur, assez de temps avant le retour. Une information manquante fait rester. Pendant un long voyage, aucun passage : personne ne peut le dépanner.
+D'abord une semaine en simulation, avec la raison écrite à chaque fois. Partir seulement si tout est vrai : personne à la maison (avec un invité, à toi de choisir : tout sauf sa chambre, et un bouton « Rentrer » pour lui), batterie pleine, aucune erreur, assez de temps avant le retour. Une information manquante fait rester. Pendant un long voyage, aucun passage : personne ne peut le dépanner.

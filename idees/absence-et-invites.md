@@ -14,6 +14,8 @@ Ce qui nous a piégés :
 - **« Je pars » se touche avant de sortir.** Le téléphone est encore là : ne pas annuler tout de suite.
 - **Un invité attendu demain n'est pas présent.** Le compter dès la veille bloquait l'absence toute une soirée.
 
+- **Un séjour fini doit disparaître de la page**, pas seulement du chauffage : on croit sinon que l'invité bloque encore quelque chose.
+
 À plusieurs dans la maison, l'absence commence quand **tout le monde** est parti.
 
 ## La chambre d'amis
