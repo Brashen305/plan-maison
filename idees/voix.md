@@ -43,3 +43,5 @@ Le module officiel **Piper** remplace la voix de Google Traduction. Voix frança
 - La voix doit suivre les mêmes règles que les boutons : mêmes limites, même durée. « Mets le salon à 20 » vaut trois heures chez nous, puis l'horaire reprend.
 - Répondre par ce qui a été fait, pas par « d'accord ».
 - Le micro d'une page web exige une adresse https (voir [Serveur maison](serveur-maison.md)).
+
+Leçon : pour une question (jamais pour un ordre), si Assist n'a pas compris la phrase, chercher le sujet par mots-clés et répondre quand même. Et ne jamais répondre « rien d'annoncé » quand la donnée n'a pas pu être lue : dire qu'on ne le sait pas.
